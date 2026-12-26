@@ -1,201 +1,33 @@
+import html
+from datetime import date
 
 import streamlit as st
-from datetime import date
 from agent import agent
 from calendar_service import list_events, create_event, delete_event, REEL
 
-
-# =========================
-# PAGE CONFIGURATION
-# =========================
-
-st.set_page_config(
-    page_title="AI Schedule Agent",
-    page_icon="📅",
-    layout="wide"
-)
-
-
-# =========================
-# CUSTOM CSS
-# =========================
+st.set_page_config(page_title="Agenda IA", page_icon=":material/calendar_month:", layout="centered")
 
 st.markdown("""
 <style>
-
-.stApp {
-    background-color: #0f172a;
-    color: #f8fafc;
-}
-
-section[data-testid="stSidebar"] {
-    background-color: #111827;
-}
-
-h1, h2, h3, h4, p, label {
-    color: #f8fafc;
-}
-
-.main-title {
-    font-size: 34px;
-    font-weight: bold;
-    color: #60a5fa;
-    margin-bottom: 5px;
-}
-
-.subtitle {
-    color: #94a3b8;
-    font-size: 15px;
-}
-
-div[data-testid="stMetric"] {
-    background-color: #1e293b;
-    padding: 18px;
-    border-radius: 12px;
-    border: 1px solid #334155;
-}
-
-div[data-testid="stMetric"] label {
-    color: #cbd5e1 !important;
-}
-
-div[data-testid="stMetricValue"] {
-    color: #60a5fa !important;
-}
-
-/* Chat input */
-
-div[data-testid="stChatInput"] {
-    background-color: #1e293b !important;
-    border: 1px solid #475569 !important;
-    border-radius: 12px !important;
-}
-
-div[data-testid="stChatInput"] textarea {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-    caret-color: white !important;
-}
-
-div[data-testid="stChatInput"] textarea::placeholder {
-    color: #cbd5e1 !important;
-    opacity: 1 !important;
-}
-
-/* Text inputs and select boxes */
-
-.stTextInput input,
-.stSelectbox div[data-baseweb="select"] > div {
-    background-color: #1e293b !important;
-    color: white !important;
-    border-color: #475569 !important;
-}
-
-.stTextInput input::placeholder {
-    color: #cbd5e1 !important;
-}
-
-/* Alerts: dark background with readable text */
-
-div[data-testid="stAlert"],
-div[data-testid="stAlert"] > div,
-div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] {
-    background-color: #1e293b !important;
-    color: #f8fafc !important;
-    border-radius: 10px !important;
-}
-
-div[data-testid="stAlert"] {
-    border: 1px solid #475569 !important;
-}
-
-div[data-testid="stAlert"] p,
-div[data-testid="stAlert"] span {
-    color: #f8fafc !important;
-}
-
-/* Confirmation card: replace Streamlit's bright info panel */
-
-.confirmation-card {
-    background-color: #1e293b !important;
-    color: #f8fafc !important;
-    border: 1px solid #475569;
-    border-radius: 12px;
-    padding: 18px 20px;
-    margin: 10px 0 16px 0;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-}
-
-.confirmation-card p,
-.confirmation-card strong,
-.confirmation-card span {
-    color: #f8fafc !important;
-}
-
-/* Buttons */
-
-.stButton button {
-    background-color: #334155 !important;
-    color: white !important;
-    border: 1px solid #475569 !important;
-    border-radius: 10px !important;
-    font-weight: bold !important;
-    padding: 10px 15px !important;
-}
-
-.stButton button:hover {
-    background-color: #475569 !important;
-    border-color: #64748b !important;
-}
-
-/* Delete button */
-
-.stButton button[kind="primary"] {
-    background-color: #dc2626 !important;
-    color: white !important;
-    border: 1px solid #b91c1c !important;
-}
-
-.stButton button[kind="primary"]:hover {
-    background-color: #b91c1c !important;
-    color: white !important;
-    border-color: #991b1b !important;
-}
-
-/* Chat messages */
-
-div[data-testid="stChatMessage"] {
-    background-color: #1e293b;
-    border-radius: 12px;
-    padding: 12px;
-    border: 1px solid #334155;
-}
-
-/* Dataframe */
-
-div[data-testid="stDataFrame"] {
-    border: 1px solid #334155;
-    border-radius: 10px;
-}
-
-/* Divider */
-
-hr {
-    border-color: #334155;
-}
-
-/* Footer */
-
-.footer {
-    text-align: center;
-    color: #64748b;
-    font-size: 13px;
-    padding: 20px;
-}
-
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+.stApp, .stApp p, .stApp button, .stApp textarea, .stApp h1, .stApp h2 { font-family: 'Inter', system-ui, sans-serif; }
+.block-container { max-width: 800px; padding-top: 5rem; }
+header[data-testid="stHeader"] { border-bottom: 1px solid #e3e5e8; background: #fff; }
+.stApp h1 { font-size: 1.7rem; font-weight: 600; letter-spacing: -.02em; }
+.muted { color: #5f6368; font-size: .92rem; }
+.hero { text-align: center; padding: 2rem 0 1.2rem; }
+[data-testid^="stChatMessageAvatar"] { background: #e8f0fe; color: #1a73e8; }
+[data-testid="stChatMessage"] { width: fit-content; max-width: 80%; padding: .7rem 1rem;
+  border: 1px solid #e3e5e8; border-radius: 16px; background: #fff; animation: in .25s ease; }
+[class*="st-key-user_"] [data-testid="stChatMessage"] { margin-left: auto; background: #e8f0fe; border-color: #e8f0fe; }
+[class*="st-key-user_"] [data-testid^="stChatMessageAvatar"] { display: none; }
+[class*="st-key-event_"], .st-key-confirm { box-shadow: 0 1px 3px rgba(60,64,67,.10); animation: in .25s ease; }
+.date { color: #1a73e8; text-align: center; font-weight: 600; font-size: 1.4rem; line-height: 1.2; }
+.date small { display: block; font-size: .7rem; text-transform: uppercase; color: #5f6368; }
+@keyframes in { from { opacity: 0; transform: translateY(4px); } }
+@media (max-width: 640px) { .block-container { padding: 4.5rem 1rem 6rem; } [data-testid="stChatMessage"] { max-width: 92%; } }
 </style>
 """, unsafe_allow_html=True)
-
 
 # =========================
 # SESSION STATE
@@ -235,238 +67,93 @@ def process_request(prompt):
         return f"⚠️ Erreur : {erreur}"
 
 
-# =========================
-# HEADER
-# =========================
 
-st.markdown(
-    '<div class="main-title">📅 AI Schedule Agent</div>',
-    unsafe_allow_html=True
-)
+MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 
-st.markdown(
-    '<div class="subtitle">Votre assistant intelligent pour organiser votre emploi du temps.</div>',
-    unsafe_allow_html=True
-)
 
-st.divider()
+def envoyer(prompt):
+    st.session_state.messages.append({"role": "user", "content": prompt})
+    with st.spinner("Analyse de votre demande…"):
+        reponse = process_request(prompt)
+    st.session_state.messages.append({"role": "assistant", "content": reponse})
+
+
+def repondre(texte):
+    st.session_state.messages.append({"role": "assistant", "content": texte})
+    st.session_state.pending_event = None
+
+
+def confirmer():
+    e = st.session_state.pending_event
+    try:
+        r = create_event(e["title"], e["date"], e["time"], e["duration"])
+        repondre(("✅ " if r["success"] else "⚠️ ") + r["message"])
+    except Exception as erreur:
+        repondre(f"⚠️ Erreur : {erreur}")
+
+
+def page_assistant():
+    saisie = st.chat_input("Ex. : Ajouter une réunion demain à 10h")
+    accueil = st.empty()
+    if not st.session_state.messages and not saisie:
+        with accueil.container():
+            st.markdown('<div class="hero"><h1>Comment puis-je vous aider ?</h1>'
+                        '<p class="muted">Ajoutez ou consultez vos événements en langage naturel.</p></div>',
+                        unsafe_allow_html=True)
+            for texte in ("Qu'est-ce que j'ai de prévu demain ?", "Ajoute une réunion demain à 10h"):
+                st.button(texte, on_click=envoyer, args=(texte,), width="stretch")
+    if saisie:
+        envoyer(saisie)
+    for i, m in enumerate(st.session_state.messages):
+        with st.container(key=f"{m['role']}_{i}"):
+            with st.chat_message(m["role"], avatar=":material/calendar_month:" if m["role"] == "assistant" else None):
+                st.markdown(m["content"])
+    e = st.session_state.pending_event
+    if e:
+        with st.container(border=True, key="confirm"):
+            st.markdown(f"**{e['title']}**")
+            st.caption(f"{e['date']} · {e['time']} · {e['duration']} min")
+            a, b = st.columns(2)
+            a.button("Confirmer", type="primary", icon=":material/check:", on_click=confirmer, width="stretch")
+            b.button("Annuler", on_click=repondre, args=("❌ Opération annulée.",), width="stretch")
+
+
+def supprimer(index):
+    try:
+        ok = delete_event(index)
+        st.toast("Événement supprimé" if ok else "Impossible de supprimer cet événement")
+    except Exception as erreur:
+        st.toast(f"Erreur : {erreur}")
+
+
+def page_evenements():
+    st.title("Événements")
+    try:
+        events = list_events()
+    except Exception as erreur:
+        st.error(f"Impossible de lire l'agenda : {erreur}")
+        return
+    aujourdhui = sum(e["date"] == str(date.today()) for e in events)
+    st.markdown(f'<p class="muted">{aujourdhui} aujourd\'hui · {len(events)} au total · '
+                f'{st.session_state.requests_count} demande(s) envoyée(s)</p>', unsafe_allow_html=True)
+    if not events:
+        st.info("Aucun événement enregistré pour le moment.", icon=":material/event_available:")
+    for i, e in enumerate(events):
+        jour = date.fromisoformat(e["date"])
+        with st.container(border=True, key=f"event_{i}"):
+            a, b, c = st.columns([1, 5, 1], vertical_alignment="center")
+            a.markdown(f'<div class="date">{jour.day}<small>{MOIS[jour.month-1]} {jour.year}</small></div>',
+                       unsafe_allow_html=True)
+            b.markdown(f'<b>{html.escape(e["title"])}</b><br><span class="muted">{e["time"]}</span>',
+                       unsafe_allow_html=True)
+            with c.popover("", icon=":material/delete:"):
+                st.button("Supprimer", key=f"del_{i}", type="primary", on_click=supprimer, args=(i,))
+
+
+page = st.navigation([
+    st.Page(page_assistant, title="Assistant", icon=":material/chat:", default=True),
+    st.Page(page_evenements, title="Événements", icon=":material/event:", url_path="evenements"),
+], position="top")
 if not REEL:
-    st.info("Mode simulation : credentials.json absent.")
-
-
-# =========================
-# DASHBOARD
-# =========================
-
-events = list_events()
-
-today_events = [
-    event for event in events
-    if event["date"] == str(date.today())
-]
-
-col1, col2, col3 = st.columns(3)
-
-with col1:
-    st.metric("📅 Événements aujourd'hui", len(today_events))
-
-with col2:
-    st.metric("📋 Total événements", len(events))
-
-with col3:
-    st.metric("💬 Vos demandes", st.session_state.requests_count)
-
-
-st.divider()
-
-
-# =========================
-# CHAT INTERFACE
-# =========================
-
-st.subheader("💬 Assistant")
-
-st.caption(
-    "Écrivez votre demande en langage naturel."
-)
-
-# Display messages
-
-for message in st.session_state.messages:
-
-    with st.chat_message(message["role"]):
-        st.markdown(message["content"])
-
-
-# Chat input
-
-prompt = st.chat_input(
-    "Exemple : Ajouter une réunion demain à 10h..."
-)
-
-if prompt:
-
-    st.session_state.messages.append({
-        "role": "user",
-        "content": prompt
-    })
-
-    response = process_request(prompt)
-
-    st.session_state.messages.append({
-        "role": "assistant",
-        "content": response
-    })
-
-    st.rerun()
-
-
-# =========================
-# CONFIRMATION
-# =========================
-
-if st.session_state.pending_event:
-
-    st.divider()
-
-    st.subheader("✅ Confirmation de l'événement")
-
-    event = st.session_state.pending_event
-
-    st.markdown(
-        f"""
-        <div class="confirmation-card">
-            <p><strong>Titre :</strong> {event['title']}</p>
-            <p><strong>Date :</strong> {event['date']}</p>
-            <p><strong>Heure :</strong> {event['time']}</p>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
-
-    col_confirm, col_cancel = st.columns(2)
-
-    with col_confirm:
-
-        if st.button(
-            "✅ Confirmer",
-            use_container_width=True
-        ):
-
-            result = create_event(event["title"], event["date"], event["time"], event["duration"])
-
-            if result["success"]:
-
-                st.session_state.messages.append({
-                    "role": "assistant",
-                    "content": "✅ " + result["message"]
-                })
-
-            else:
-
-                st.session_state.messages.append({
-                    "role": "assistant",
-                    "content": "⚠️ " + result["message"]
-                })
-
-            st.session_state.pending_event = None
-
-            st.rerun()
-
-    with col_cancel:
-
-        if st.button(
-            "❌ Annuler",
-            use_container_width=True
-        ):
-
-            st.session_state.pending_event = None
-
-            st.session_state.messages.append({
-                "role": "assistant",
-                "content": "❌ Opération annulée."
-            })
-
-            st.rerun()
-
-
-# =========================
-# EVENTS TABLE
-# =========================
-
-st.divider()
-
-st.subheader("📋 Liste des événements")
-
-events = list_events()
-
-if events:
-
-    for index, event in enumerate(events):
-
-        st.markdown(
-            f"""
-            <div style="
-                background-color:#1e293b;
-                padding:15px;
-                border-radius:10px;
-                margin-bottom:10px;
-                border:1px solid #334155;
-            ">
-                <strong style="color:#60a5fa;">
-                    {event['title']}
-                </strong>
-                <br><br>
-                📅 Date : {event['date']}
-                <br>
-                🕒 Heure : {event['time']}
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
-
-    # DELETE EVENT
-
-    st.subheader("🗑️ Supprimer un événement")
-
-    event_names = [
-        f"{event['title']} - {event['date']} - {event['time']}"
-        for event in events
-    ]
-
-    selected_event = st.selectbox(
-        "Choisissez l'événement à supprimer :",
-        event_names
-    )
-
-    if st.button(
-        "🗑️ Supprimer l'événement",
-        type="primary",
-        use_container_width=True
-    ):
-
-        selected_index = event_names.index(selected_event)
-
-        success = delete_event(selected_index)
-
-        if success:
-            st.success("Événement supprimé avec succès !")
-            st.rerun()
-        else:
-            st.error("Impossible de supprimer cet événement.")
-
-else:
-
-    st.info("Aucun événement enregistré pour le moment.")
-
-
-# =========================
-# FOOTER
-# =========================
-
-st.divider()
-
-st.markdown(
-    '<div class="footer">AI Schedule Agent — Smart Planning Assistant</div>',
-    unsafe_allow_html=True
-)
+    st.caption("Mode simulation : aucun événement n'est écrit dans Google Agenda.")
+page.run()
