@@ -16,9 +16,9 @@ Fonctionnement :
 
 ## 2. Membres du groupe
 
-- **Aya TALIDI** : Google Calendar API et authentification OAuth 2.0
-- **Salma CHAKIR** : intelligence artificielle et Function Calling
-- **Zakaria KHACHANI** : interface utilisateur
+- **Aya TALIDI** (SMI0146/24) : Google Calendar API et authentification OAuth 2.0
+- **Salma CHAKIR** (SMI0159/24) : intelligence artificielle et Function Calling
+- **Zakaria KHACHANI** (SMI0071/24) : interface utilisateur
 
 ## 3. Fonctionnalités
 
